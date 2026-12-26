@@ -75,6 +75,7 @@
 
   /* the address set large under the visit heading (the dealt type moment) */
   .type-moment { margin: var(--s-4) 0 var(--s-7); font: var(--display-weight) clamp(40px, 6vw, 88px)/1.02 var(--font-display); letter-spacing: -0.03em; }
+  #contact { scroll-margin-top: var(--padt); }
   #visit .type-moment a { display: block; text-decoration: none; background: none; padding: 0; }
   #visit .type-moment a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .12em; }
   #visit .visit__phone { font: 400 20px/30px var(--font-text); }
@@ -147,28 +148,21 @@
   /* today's opening hours are not marked with a dot */
   .hours dt.is-today::after { content: none; }
 
-  .footer__phone { font: 400 20px/30px var(--font-text); }
-  /* the photograph under the address and the hours, never over them */
-  /* the interactive Yandex map beside the address and the hours, as tall as the column or taller */
-  .footer-map { min-height: 420px; overflow: clip; border-radius: var(--r-lg); background: var(--surface); }
-  .footer-map iframe { display: block; width: 100%; height: 100%; min-height: 420px; border: 0; }
-  .footer__hours-h { margin-top: var(--s-5); }
-  @media (max-width: 1023px) { .footer-map { grid-column: 1 / -1; margin-top: var(--s-5); min-height: 360px; } .footer-map iframe { min-height: 360px; } }
-
   /* every section is at least its screens and grows when a short window (a 1366x657 laptop) cannot hold it,
      so nothing ever lies on the next section */
   @media (min-width: 1280px) {
-    main > :is(section, .section):not(.hero), footer.closing { height: auto; min-height: calc(var(--h, 1) * 100svh); }
-    :where(main > :is(section, .section):not(.hero), footer.closing) { display: flex; flex-direction: column; }
-    main > :is(section, .section):not(.hero) > .wrap, footer.closing > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
+    main > :is(section, .section):not(.hero) { height: auto; min-height: calc(var(--h, 1) * 100svh); }
+    :where(main > :is(section, .section):not(.hero)) { display: flex; flex-direction: column; }
+    main > :is(section, .section):not(.hero) > .wrap { flex: 1 0 auto; height: auto; min-height: 0; }
   }
   /* the statement fills its screen */
   #floors .mo-wh__text { font-size: clamp(28px, 3.4vw, 44px); line-height: 1.2; max-width: 1100px; }
   #floors .t-label { margin-bottom: var(--s-5); }
-  .closing__cta h2 { max-width: none; }
   /* the hero keeps its entrance zoom inside its own box, so the page never scrolls sideways */
   main > .hero { overflow-x: clip; }
-  .footer--visit .footer__nav { margin-top: var(--s-6); }
+  main > #showroom { min-height: 0; padding-bottom: var(--padb); }
+  .footer--visit { padding-block: var(--s-5) var(--s-6); }
+  .footer--visit .footer__nav { margin: 0; padding: 0; border: 0; }
 
   /* big screens: a wider column and larger type from 1680, again from 2200 (a 2560 monitor) */
   @media (min-width: 1680px) {
@@ -274,7 +268,7 @@
 </head>
 <body>
 <!-- type: place (a furniture showroom with its own production; the web shop is its goods section)
-     deal: hero place (never dealt), nav nav-cards, close close-photo, footer footer-visit, rhythm surface-pairs,
+     deal: hero place (never dealt), nav nav-cards, rhythm surface-pairs,
      buttons block, mark: the client's own emblem, the offer: the shop's goods grid (pair dealt; goods keep their tiles),
      the place: wall, type moment address, rooms not used.
      palette: the client's own colours through start.mjs brand: the ivory of the showroom walls (#f6f1ea), warm beige
@@ -359,7 +353,7 @@
   </section>
 
   <section class="section" id="visit" data-place="visit" aria-labelledby="visit-h">
-    <div class="wrap">
+    <div class="wrap" id="contact">
       <h2 id="visit-h" data-i18n="visit.h2">Ինչպես գտնել մեզ</h2>
       <p class="type-moment"><a href="https://www.google.com/maps/search/?api=1&amp;query=40.269974%2C44.617694" data-i18n="addr.short">Երևանյան 1/24, Աբովյան</a></p>
       <div class="grid grid--top">
@@ -479,38 +473,20 @@
   </section>
 </main>
 
-<footer class="footer closing footer--visit" id="contact" aria-labelledby="close-h">
+<footer class="footer footer--visit">
   <div class="wrap">
-    <div class="closing__cta close--type">
-      <div class="section-head--split">
-        <div><h2 id="close-h" data-i18n="close.h2">Պատվիրեք կահույքը տնից</h2><p class="t-lead" data-i18n="close.line">Առաքումը Աբովյանում և հարակից գյուղերում անվճար է։</p></div>
-        <a class="btn btn--primary" href="#catalog"><span data-i18n="cta">Պատվիրել կահույք</span><svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+    <nav class="footer__nav" aria-label="Footer">
+      <a href="#catalog" data-i18n="nav.furniture">Կահույք</a>
+      <a href="#showroom" data-i18n="nav.showroom">Սրահը</a>
+      <a href="#visit" data-i18n="nav.visit">Հասցե</a>
+      <div class="socials">
+        <a href="https://www.instagram.com/inhome_armenia/" aria-label="Instagram"><svg class="ic ic-svg ic-24" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
+        <a href="https://www.facebook.com/p/Inhome-Armenia-61592223785947/" aria-label="Facebook"><svg class="ic ic-svg ic-24" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
       </div>
-    </div>
-    <div class="closing__links">
-      <div class="grid grid--top">
-        <div class="span-5 stack-4">
-          <address class="footer__address" data-i18n="addr.short">Երևանյան 1/24, Աբովյան</address>
-          <a class="footer__phone link" href="tel:+37477727502">077 72 75 02</a>
-          <p><a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=40.269974%2C44.617694" data-i18n="map">Ցույց տալ Google Քարտեզում</a></p>
-          <h3 class="footer__hours-h" data-i18n="hours.h">Աշխատանքային ժամեր</h3>
-          <dl class="hours" data-tz="Asia/Yerevan" data-assumed><dt data-days="mon-sun" data-i18n="hours.days">Երկուշաբթի–կիրակի</dt><dd>10:00–20:00</dd></dl>
-        </div>
-        <div class="footer-map span-7 start-6"><iframe src="https://yandex.ru/map-widget/v1/?ll=44.617694%2C40.269974&amp;z=17&amp;pt=44.617694%2C40.269974%2Cpm2rdm&amp;lang=ru_RU" data-map-lang title="Քարտեզ՝ InHome, Երևանյան 1/24, Աբովյան" data-i18n-title="map.title" loading="lazy" allowfullscreen></iframe></div>
-      </div>
-      <nav class="footer__nav" aria-label="Footer">
-        <a href="#catalog" data-i18n="nav.furniture">Կահույք</a>
-        <a href="#showroom" data-i18n="nav.showroom">Սրահը</a>
-        <a href="#visit" data-i18n="nav.visit">Հասցե</a>
-        <div class="socials">
-          <a href="https://www.instagram.com/inhome_armenia/" aria-label="Instagram"><svg class="ic ic-svg ic-24" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg></a>
-          <a href="https://www.facebook.com/p/Inhome-Armenia-61592223785947/" aria-label="Facebook"><svg class="ic ic-svg ic-24" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg></a>
-        </div>
-      </nav>
-      <div class="footer__legal">
-        <span>&copy; 2026 InHome</span>
-        <span class="footer__notice" data-i18n="notice">Ցուցադրական տարբերակ, ոչ պաշտոնական կայք</span>
-      </div>
+    </nav>
+    <div class="footer__legal">
+      <span>&copy; 2026 InHome</span>
+      <span class="footer__notice" data-i18n="notice">Ցուցադրական տարբերակ, ոչ պաշտոնական կայք</span>
     </div>
   </div>
 </footer>
@@ -615,13 +591,10 @@
       "p.bed-grey": "Спальня, серый и дуб", "p.dressing": "Туалетный столик с зеркалом",
       "showroom.h2": "Наш салон", "showroom.line": "Мебель можно увидеть, потрогать и примерить на месте, на трёх этажах.",
       "showroom.link": "Смотреть в Facebook",
-      "close.h2": "Закажите мебель из дома", "close.line": "Доставка по Абовяну и ближайшим сёлам бесплатна.",
       "alt.slide2": "Серый угловой диван у больших окон салона",
       "alt.slide3": "Спальня с бархатным изголовьем и золотыми деталями",
       "alt.slide4": "Белая ТВ-стенка со стеклянными витринами",
       "alt.slide5": "Спальня в светлом дубе",
-      "alt.close": "Спальня в светлом дубе: кровать, шкаф, тумбы и лампы",
-      "map.title": "Карта: InHome, Ереванян 1/24, Абовян",
       notice: "Демо-версия, не официальный сайт"
     },
     en: {
@@ -655,13 +628,10 @@
       "p.bed-grey": "Bedroom in grey and oak", "p.dressing": "Dressing table with mirror",
       "showroom.h2": "Our showroom", "showroom.line": "See, touch and try every piece on site, across three floors.",
       "showroom.link": "See it on Facebook",
-      "close.h2": "Order furniture from home", "close.line": "Delivery in Abovyan and nearby villages is free.",
       "alt.slide2": "Grey corner sofa by the showroom windows",
       "alt.slide3": "Bedroom with a velvet headboard and gold details",
       "alt.slide4": "White TV wall with glass cabinets",
       "alt.slide5": "Bedroom in light oak",
-      "alt.close": "Light oak bedroom: bed, wardrobe, nightstands and lamps",
-      "map.title": "Map: InHome, Yerevanyan 1/24, Abovyan",
       notice: "Demo version, not the official site"
     }
   };
@@ -693,8 +663,6 @@
   document.querySelectorAll("[data-i18n-html]").forEach(function (el) { var k = el.dataset.i18nHtml; if (d[k]) el.innerHTML = d[k]; });
   document.querySelectorAll("[data-i18n-alt]").forEach(function (el) { var k = el.dataset.i18nAlt; if (d[k]) el.alt = d[k]; });
   document.querySelectorAll("[data-i18n-aria]").forEach(function (el) { var k = el.dataset.i18nAria; if (d[k]) el.setAttribute("aria-label", d[k]); });
-  document.querySelectorAll("[data-i18n-title]").forEach(function (el) { var k = el.dataset.i18nTitle; if (d[k]) el.title = d[k]; });
-  if (lang === "en") document.querySelectorAll("iframe[data-map-lang]").forEach(function (f) { f.src = f.src.replace("lang=ru_RU", "lang=en_US"); });
   document.querySelector(".skip-link").textContent = d.skip;
 })();
 </script>
