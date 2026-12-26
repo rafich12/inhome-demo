@@ -125,6 +125,8 @@
   .goods__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--s-3); }
   .goods__foot .tile__price { order: -1; font-size: 16px; color: var(--muted); }
   .goods__foot .btn { padding-inline: var(--s-4); }
+  .btn[data-add] { -webkit-tap-highlight-color: transparent; }
+  html .btn[data-add]:is(:hover, :active) { background: none; border-color: transparent; text-decoration-color: currentColor; }
   @media (max-width: 639px) { .goods__foot { flex-direction: column; align-items: stretch; } .goods__foot .btn { width: 100%; } }
 
   /* every linked photograph answers the pointer: the photo zooms inside its frame, the goods card lifts 2px */
