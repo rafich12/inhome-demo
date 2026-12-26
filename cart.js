@@ -1,4 +1,4 @@
-/* InHome: окно товара и корзина с оформлением заказа.
+/* InHome: окно товара, избранное и корзина с оформлением заказа.
    Заказ уходит в Telegram через Google Apps Script (sites/tools/telegram-orders). ORDER_URL пустой — демо, заказ никуда не уходит.
    Сейчас стоит общий скрипт заказов Рафа: в Telegram придёт «Новый заказ … — InHome». Для салона — свой скрипт и его ссылка здесь. */
 (function () {
@@ -48,6 +48,8 @@
 
   const T = {
     hy: { cart: "Զամբյուղ", close: "Փակել", add: "Ավելացնել զամբյուղ", total: "Ընդամենը",
+      favorites: "Ընտրյալներ", saveFavorite: "Ավելացնել ընտրյալներին", removeFavorite: "Հեռացնել ընտրյալներից",
+      favoritesEmpty: "Սեղմեք ապրանքի լուսանկարի սրտիկը, որպեսզի այն հայտնվի այստեղ։", browse: "Դիտել կատալոգը",
       empty: "Զամբյուղը դատարկ է։ Ընտրեք մոդելը կատալոգից։",
       priceNote: "Գինը և առաքման օրը կհաստատենք զանգով՝ ըստ չափերի և գույնի։",
       fName: "Անուն", fPhone: "Հեռախոս", fAddr: "Առաքման հասցե (քաղաք կամ գյուղ, փողոց)", fPay: "Վճարում",
@@ -60,6 +62,8 @@
       minus: "Պակասեցնել", plus: "Ավելացնել", prev: "Նախորդ լուսանկարը", next: "Հաջորդ լուսանկարը", remove: "Հեռացնել", photo: (i, n) => `Լուսանկար ${i}՝ ${n}-ից`,
       count: n => `Զամբյուղ, ${n} ապրանք`, pay: { cash: "Наличными", card: "Картой", credit: "Рассрочка" } },
     ru: { cart: "Корзина", close: "Закрыть", add: "В корзину", total: "Итого",
+      favorites: "Избранное", saveFavorite: "Добавить в избранное", removeFavorite: "Удалить из избранного",
+      favoritesEmpty: "Нажмите на сердечко на фото товара, чтобы сохранить его здесь.", browse: "Перейти в каталог",
       empty: "Корзина пуста. Выберите модель в каталоге.",
       priceNote: "Цену и день доставки подтвердим по телефону — по размерам и цвету.",
       fName: "Имя", fPhone: "Телефон", fAddr: "Адрес доставки (город или село, улица)", fPay: "Оплата",
@@ -72,6 +76,8 @@
       minus: "Меньше", plus: "Больше", prev: "Предыдущее фото", next: "Следующее фото", remove: "Удалить", photo: (i, n) => `Фото ${i} из ${n}`,
       count: n => `Корзина, товаров: ${n}` },
     en: { cart: "Cart", close: "Close", add: "Add to cart", total: "Total",
+      favorites: "Favourites", saveFavorite: "Add to favourites", removeFavorite: "Remove from favourites",
+      favoritesEmpty: "Tap the heart on a product photo to save it here.", browse: "Browse catalogue",
       empty: "Your cart is empty. Choose a piece from the catalogue.",
       priceNote: "We confirm the price and the delivery day by phone, by size and colour.",
       fName: "Name", fPhone: "Phone", fAddr: "Delivery address (town or village, street)", fPay: "Payment",
@@ -108,6 +114,94 @@
     updateCount();
   }
 
+  // ---------- избранное
+  const FAVORITES_KEY = "inhome-favorites";
+  const favoritesButton = document.querySelector("[data-favorites-open]");
+  const heart = favoritesButton.querySelector(".heart");
+  let favorites = readFavorites();
+
+  function readFavorites() {
+    try {
+      const ids = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+      return new Set(ids.filter(id => typeof id === "string" && Object.hasOwn(P, id)));
+    } catch { return new Set(); }
+  }
+
+  function updateHeart(button) {
+    const id = button.dataset.favorite;
+    const selected = favorites.has(id);
+    button.setAttribute("aria-pressed", String(selected));
+    button.setAttribute("aria-label", t.favorites + " — " + name(id));
+    button.title = selected ? t.removeFavorite : t.saveFavorite;
+  }
+
+  function createHeart(id) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "save-product";
+    button.dataset.favorite = id;
+    button.append(heart.cloneNode(true));
+    updateHeart(button);
+    return button;
+  }
+
+  function syncFavorites() {
+    const n = favorites.size;
+    favoritesButton.querySelector("[data-favorites-count]").textContent = n || "";
+    favoritesButton.setAttribute("aria-label", t.favorites + " (" + n + ")");
+    favoritesButton.title = t.favorites;
+    document.querySelectorAll("[data-favorite]").forEach(updateHeart);
+    if (dlg?.open && !dlg.querySelector('[data-view="favorites"]').hidden) renderFavorites();
+  }
+
+  function toggleFavorite(id) {
+    if (favorites.has(id)) favorites.delete(id);
+    else favorites.add(id);
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify([...favorites])); }
+    catch { /* Если хранилище недоступно, список остаётся в памяти страницы. */ }
+    syncFavorites();
+  }
+
+  function renderFavorites() {
+    const d = drawer();
+    const list = d.querySelector(".favorites-list");
+    const focused = [...list.querySelectorAll("[data-favorite]")].indexOf(document.activeElement);
+    const template = document.getElementById("favorite-item-tpl");
+    list.replaceChildren(...[...favorites].reverse().map(id => {
+      const row = template.content.firstElementChild.cloneNode(true);
+      for (const link of row.querySelectorAll("a")) {
+        link.href = "#p-" + id;
+        link.dataset.open = id;
+      }
+      const img = row.querySelector("img");
+      img.src = "img/" + P[id].img + "-s.jpg";
+      img.alt = name(id);
+      row.querySelector(".favorite-item__name").textContent = name(id);
+      const addButton = row.querySelector("[data-add]");
+      addButton.dataset.add = id;
+      addButton.textContent = t.add;
+      row.append(createHeart(id));
+      return row;
+    }));
+    d.querySelector(".favorites-empty").hidden = favorites.size > 0;
+    if (focused >= 0) {
+      const buttons = list.querySelectorAll("[data-favorite]");
+      (buttons[Math.min(focused, buttons.length - 1)] || d.querySelector(".favorites-catalog")).focus();
+    }
+  }
+
+  function openFavorites() {
+    document.querySelector(".nav.is-open .nav__toggle")?.click();
+    renderFavorites();
+    show("favorites", t.favorites);
+  }
+
+  window.addEventListener("storage", event => {
+    if (event.key !== FAVORITES_KEY && event.key !== null) return;
+    favorites = readFavorites();
+    syncFavorites();
+  });
+
   // ---------- панель (dialog) создаётся из шаблона при первом открытии
   let dlg = null, opener = null;
   function drawer() {
@@ -122,6 +216,8 @@
     dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });   // клик по затемнению
     dlg.addEventListener("close", () => { document.documentElement.style.overflow = ""; if (opener) opener.focus(); });
     dlg.querySelector("[data-cart-form]").addEventListener("submit", onSubmit);
+    dlg.querySelector(".favorites-empty").prepend(heart.cloneNode(true));
+    dlg.querySelector("[data-favorites-back]").addEventListener("click", openFavorites);
     qvSetup(dlg);
     document.body.appendChild(dlg);
     return dlg;
@@ -135,6 +231,8 @@
       opener = document.activeElement;
       document.documentElement.style.overflow = "hidden";
       d.showModal();
+    } else {
+      d.querySelector(".drawer__x").focus();
     }
     d.querySelector(".drawer__body").scrollTop = 0;
   }
@@ -180,12 +278,16 @@
     });
   }
 
-  function openProduct(id) {
+  function openProduct(id, fromFavorites) {
     const p = P[id];
     const d = drawer();
     const thumbs = d.querySelector("[data-qv-thumbs]");
     qv.id = id;
-    d.querySelector(".qv__main").classList.toggle("is-single", p.gal.length < 2);
+    d.querySelector("[data-favorites-back]").hidden = !fromFavorites;
+    const figure = d.querySelector(".qv__main");
+    figure.querySelector("[data-favorite]")?.remove();
+    figure.append(createHeart(id));
+    figure.classList.toggle("is-single", p.gal.length < 2);
     thumbs.replaceChildren(...p.gal.map((g, i) => {
       const b = document.createElement("button");
       b.type = "button";
@@ -302,12 +404,20 @@
 
   // ---------- кнопки страницы
   document.addEventListener("click", e => {
+    const favorite = e.target.closest("[data-favorite]");
+    if (favorite) { toggleFavorite(favorite.dataset.favorite); return; }
     const addBtn = e.target.closest("[data-add]");
     if (addBtn) { e.preventDefault(); add(addBtn.dataset.add); openCart(); return; }
     const open = e.target.closest("[data-open]");
-    if (open && P[open.dataset.open]) { e.preventDefault(); openProduct(open.dataset.open); return; }
+    if (open && P[open.dataset.open]) { e.preventDefault(); openProduct(open.dataset.open, !!open.closest(".favorites-list")); return; }
     if (e.target.closest("[data-cart-open]")) { e.preventDefault(); openCart(); }
   });
 
+  document.querySelectorAll(".goods [data-open]").forEach(link => {
+    link.after(createHeart(link.dataset.open));
+  });
+  favoritesButton.addEventListener("click", openFavorites);
+  favoritesButton.hidden = false;
+  syncFavorites();
   updateCount();
 })();

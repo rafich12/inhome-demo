@@ -36,6 +36,7 @@
   --p-accent: #d61f1f; --p-accent-ink: #f6f1ea; --p-action: #d61f1f; --p-action-ink: #f6f1ea;
   --p-inv-bg: #2a2521; --p-inv-surface: #36312d; --p-inv-ink: #f6f1ea; --p-inv-muted: #a29d97;
   --p-inv-accent: #f6f1ea; --p-inv-accent-ink: #2a2521; --p-inv-action: #f6f1ea; --p-inv-action-ink: #2a2521;
+  --product-radius: clamp(12px, 1.2vw, 18px);
   --font-display: "Noto Serif Armenian", "Source Serif 4", Georgia, serif;
   --font-text: "Google Sans", "Noto Sans Armenian", system-ui, sans-serif;
   --display-weight: 400;
@@ -66,12 +67,17 @@
   .lang a { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0 6px; font: 500 15px/1 var(--font-text); color: var(--muted); }
   .lang a[aria-current="true"] { color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
   .lang a:hover { color: var(--ink); }
-  .cart-btn { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: var(--r-sm); }
-  .cart-btn svg { width: 22px; height: 22px; }
-  .cart-btn__n { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--action); color: var(--action-ink); font: 500 12px/18px var(--font-text); text-align: center; }
-  .cart-btn__n:empty { display: none; }
+  .nav-tool { position: relative; display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); cursor: pointer; border-radius: var(--r-sm); }
+  .nav-tool svg { width: 22px; height: 22px; }
+  .nav-tool__n { position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--action); color: var(--action-ink); font: 500 12px/18px var(--font-text); text-align: center; }
+  .nav-tool__n:empty { display: none; }
   @media (max-width: 1023px) { .nav__tools { margin-left: auto; } .nav__bar > .nav__toggle { margin-left: 0; } }
-  @media (max-width: 639px) { .lang a { min-width: 36px; padding: 0 2px; } }
+
+  @media (max-width: 767px) {
+    .nav__tools { gap: 0; }
+    .nav__bar { gap: 4px; }
+    .logo-word { display: none; }
+  }
 
   /* the address set large under the visit heading (the dealt type moment) */
   .type-moment { margin: var(--s-4) 0 var(--s-7); font: var(--display-weight) clamp(40px, 6vw, 88px)/1.02 var(--font-display); letter-spacing: -0.03em; }
@@ -111,7 +117,8 @@
   }
 
   /* goods */
-  .goods { --tile-ratio: 4 / 5; gap: var(--s-3); grid-template-rows: auto 1fr auto; min-width: 0; }
+  .goods .tile__media { border-radius: var(--product-radius); }
+  .goods { position: relative; --tile-ratio: 4 / 5; gap: var(--s-3); grid-template-rows: auto 1fr auto; min-width: 0; }
   .goods .tile__head > h3, .goods__foot .btn { overflow-wrap: anywhere; hyphens: auto; }
   .goods__foot .btn { white-space: normal; text-align: center; }
   .goods .tile__head > h3 { font: 500 16px/24px var(--font-text); margin: 0; }
@@ -182,8 +189,7 @@
     #visit .pl-photo { margin-top: var(--s-3); }
   }
   @media (max-width: 639px) {
-    .logo-word { display: none; }
-    .nav__tools .lang a { min-width: 34px; padding: 0; font-size: 14px; }
+    .nav__tools .lang a { min-width: clamp(30px, 9.4vw, 36px); padding: 0; font-size: 14px; }
     .type-moment { font-size: 32px; margin: var(--s-3) 0 var(--s-5); }
     #visit h2 + .type-moment { margin: var(--s-2) 0 var(--s-4); }
     #visit .visit__col > .t-label { display: none; }
@@ -199,6 +205,39 @@
   }
   .footer__notice { color: var(--muted); }
 
+  /* Favourites */
+  .heart { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
+  .save-product { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--p-ink); cursor: pointer; }
+  :is(.goods, .qv__main) > .save-product { position: absolute; top: 10px; left: 10px; background: rgb(255 253 249 / .94); box-shadow: 0 1px 5px #2a252120; }
+  .save-product[aria-pressed="true"] .heart { fill: currentColor; color: var(--p-action); }
+  @media (hover: hover) {
+    .save-product:hover, [data-favorites-open]:hover { color: var(--p-action); }
+  }
+  @media (max-width: 639px) {
+    .goods > .save-product { top: 3px; left: 3px; border: 4px solid transparent; background-clip: padding-box; box-shadow: none; }
+    .goods > .save-product .heart { width: 19px; height: 19px; }
+  }
+  .favorites-list { list-style: none; margin: 0; padding: 0; }
+  .favorite-item { display: grid; grid-template-columns: 88px minmax(0, 1fr) 44px; gap: 0 14px; align-items: center; padding: var(--s-4) 0; border-bottom: 1px solid var(--line); }
+  .favorite-item:first-child { padding-top: 0; }
+  .favorite-item__photo { grid-row: 1 / 3; }
+  .favorite-item__photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 12px; }
+  .favorite-item__name { font-weight: 500; line-height: 1.4; overflow-wrap: anywhere; }
+  .favorite-item__name:hover { text-decoration: underline; }
+  .favorite-item .save-product { grid-area: 1 / 3; align-self: start; }
+  .favorite-item .btn { grid-column: 2 / -1; justify-self: start; padding-inline: 0; font-size: 14px; white-space: normal; }
+  .favorites-empty { text-align: center; margin: var(--s-8) auto; max-width: 30ch; color: var(--muted); }
+  .favorites-empty .heart { width: 44px; height: 44px; stroke-width: 1.2; color: var(--p-action); margin: 0 auto var(--s-4); }
+  .favorites-catalog { display: flex; margin-top: var(--s-6); }
+  .favorites-back { margin-bottom: var(--s-3); }
+  @media (max-width: 479px) {
+    .drawer .drawer__head { height: auto; min-height: 64px; padding: 8px 16px; }
+    .drawer .drawer__title { font-size: 18px; overflow-wrap: anywhere; }
+    .drawer .drawer__x { flex: none; }
+    .drawer .drawer__body { padding: 16px; }
+    .favorite-item { grid-template-columns: 72px minmax(0, 1fr) 44px; gap: 0 8px; }
+  }
+
   /* the cart and product panel: a side sheet opened from the nav or an Add button (a <dialog>, built from its template) */
   .drawer { position: fixed; inset: 0 0 0 auto; width: min(520px, 100vw); max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; padding: 0; border: 0; background: var(--p-bg); color: var(--p-ink); display: flex; flex-direction: column; transform: translateX(100%); transition: transform 320ms var(--ease), display 320ms allow-discrete, overlay 320ms allow-discrete; }
   .drawer[open] { transform: none; }
@@ -210,7 +249,7 @@
   .drawer__x { display: inline-grid; place-items: center; width: 44px; height: 44px; border: 0; background: none; color: inherit; cursor: pointer; border-radius: var(--r-sm); }
   .drawer__body { flex: 1 1 auto; overflow: auto; padding: var(--s-6); display: grid; align-content: start; gap: var(--s-6); }
   .drawer__body > [hidden] { display: none; }
-  .qv__main { margin: 0; aspect-ratio: 4 / 5; overflow: clip; background: var(--p-surface); border-radius: var(--r-md); }
+  .qv__main { margin: 0; aspect-ratio: 4 / 5; overflow: clip; background: var(--p-surface); border-radius: var(--product-radius); }
   .qv__main { position: relative; }
   .qv__main img { width: 100%; height: 100%; object-fit: cover; }
   /* photo arrows: each half of the big photo is a button (a tap on a phone), its arrow on the edge */
@@ -229,16 +268,17 @@
   }
   .qv__count { position: absolute; right: var(--s-3); bottom: var(--s-3); padding: 2px 10px; border-radius: 999px; background: rgb(42 37 33 / .6); color: #fff; font: 500 13px/20px var(--font-text); font-variant-numeric: tabular-nums; pointer-events: none; }
   .qv__main.is-single .qv__nav, .qv__main.is-single .qv__count { display: none; }
-  .qv__thumbs { display: flex; gap: var(--s-2); flex-wrap: wrap; margin-top: var(--s-3); }
-  .qv__thumbs button { width: 64px; height: 64px; padding: 0; border: 1px solid transparent; background: none; cursor: pointer; overflow: clip; border-radius: var(--r-sm); }
+  .qv__thumbs { display: flex; gap: var(--s-2); flex-wrap: wrap; margin: var(--s-3) 0 var(--s-4); }
+  .qv__thumbs button { width: 64px; height: 64px; padding: 0; border: 1px solid transparent; background: none; cursor: pointer; overflow: clip; border-radius: 9px; }
   .qv__thumbs button[aria-current="true"] { border-color: var(--p-ink); }
   .qv__thumbs img { width: 100%; height: 100%; object-fit: cover; }
   .qv__name { margin: 0; font: var(--display-weight) 28px/1.2 var(--font-display); }
   .qv__price { margin: var(--s-2) 0 0; color: var(--p-muted); }
-  .qv__desc { margin: 0; }
+  .qv__desc { margin: var(--s-3) 0 var(--s-5); }
+  .btn[data-qv-add] { width: 100%; border-radius: 999px; }
   .cart-list { list-style: none; margin: 0; padding: 0; display: grid; }
   .cart-item { display: grid; grid-template-columns: 72px 1fr auto; gap: var(--s-4); align-items: center; padding: var(--s-3) 0; border-bottom: 1px solid var(--line); }
-  .cart-item img { width: 72px; height: 72px; object-fit: cover; border-radius: var(--r-sm); }
+  .cart-item img { width: 72px; height: 72px; object-fit: cover; border-radius: 10px; }
   .cart-item__name { margin: 0 0 var(--s-1); font-weight: 500; }
   .cart-item__price { margin: 0; color: var(--p-muted); font-size: 14px; }
   .qty { display: flex; align-items: center; gap: 2px; }
@@ -305,9 +345,13 @@
         <a href="?lang=ru" hreflang="ru" data-lang="ru" aria-label="Russian">RU</a>
         <a href="?lang=en" hreflang="en" data-lang="en" aria-label="English">EN</a>
       </div>
-      <button class="cart-btn" type="button" data-cart-open aria-label="Զամբյուղ" data-i18n-aria="cart.title">
+      <button class="nav-tool" type="button" data-favorites-open aria-label="Ընտրյալներ" aria-haspopup="dialog" hidden>
+        <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3.6 12.7C-2 6.7 6.3-.8 12 5.7c5.7-6.5 14 1 8.4 7Z"/></svg>
+        <span class="nav-tool__n" data-favorites-count></span>
+      </button>
+      <button class="nav-tool cart-btn" type="button" data-cart-open aria-label="Զամբյուղ" data-i18n-aria="cart.title">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a1 1 0 0 1-1 .8H7.2a1 1 0 0 1-1-.8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg>
-        <span class="cart-btn__n" data-cart-count></span>
+        <span class="nav-tool__n" data-cart-count></span>
       </button>
     </div>
     <div class="nav__actions">
@@ -464,7 +508,15 @@
   <a class="btn btn--primary" href="#catalog" data-i18n="cta">Պատվիրել կահույք</a>
 </nav>
 
-<!-- the cart and product panel, built on first use (a dialog opened by the cart button, a product photograph or Add) -->
+<template id="favorite-item-tpl">
+  <li class="favorite-item">
+    <a class="favorite-item__photo" tabindex="-1"><img alt=""></a>
+    <a class="favorite-item__name"></a>
+    <button class="btn btn--secondary" type="button" data-add></button>
+  </li>
+</template>
+
+<!-- the cart, favourites and product panel, built on first use (a dialog opened by the cart button, a product photograph or Add) -->
 <template id="drawer-tpl">
   <dialog class="drawer" aria-labelledby="drawer-title">
     <div class="drawer__head">
@@ -474,7 +526,13 @@
       </button>
     </div>
     <div class="drawer__body">
+      <div data-view="favorites" hidden>
+        <ul class="favorites-list"></ul>
+        <div class="favorites-empty" hidden><p data-t="favoritesEmpty"></p></div>
+        <a class="favorites-catalog btn btn--primary" href="#catalog" data-t="browse" data-close></a>
+      </div>
       <div data-view="product" hidden>
+        <button class="favorites-back btn btn--secondary" type="button" data-favorites-back hidden>← <span data-t="favorites"></span></button>
         <figure class="qv__main">
           <img alt="" data-qv-img>
           <button class="qv__nav qv__nav--prev" type="button" data-qv-prev><span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg></span></button>
@@ -673,7 +731,7 @@
   selectCategory();
 })();
 </script>
-<script src="cart.js?v=5" defer></script>
+<script src="cart.js?v=6" defer></script>
 <script src="slides.js?v=5" defer></script>
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
